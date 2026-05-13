@@ -1,0 +1,8 @@
+api/config.php
+.env
+deploy.py
+node_modules/
+.DS_Store
+*.log
+.vercel
+photos/menu/
