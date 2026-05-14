@@ -3481,31 +3481,7 @@
     <!-- Для каждой акции: скопируй одну карточку, измени data-promo, фото, текст -->
     <!-- Промокоды настраиваются в client.config.js → promoCodes -->
     <div class="promo-grid stagger-grid" id="promoGrid">
-
-      <!-- Карточка-пример: Самовывоз со скидкой -->
-      <div class="promo-card reveal" data-promo="САМОВЫВОЗ">
-        <div class="promo-img">
-          <img src="photos/promo/promo-1.jpg" alt="Акция" loading="lazy" onerror="this.style.display='none'">
-          <div class="promo-img-placeholder p3">🚶</div>
-        </div>
-        <div class="promo-body">
-          <div class="promo-tag">САМОВЫВОЗ · ПРОМОКОД</div>
-          <div class="promo-title-row">
-            <div class="promo-title">САМОВЫВОЗ</div>
-            <button class="promo-hint-btn" aria-label="Условия акции">?</button>
-          </div>
-          <div class="promo-desc">Скидка 10% при самовывозе</div>
-          <div class="promo-active-badge">✓ Промокод добавлен в корзину</div>
-        </div>
-        <div class="promo-tip">
-          <button class="promo-tip-close">✕</button>
-          <p>Промокод <strong>САМОВЫВОЗ</strong>. Скидка 10% при самовывозе. Выберите «Самовывоз» при оформлении заказа.</p>
-          <div style="margin-top:auto">
-            <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="copyPromoCode('САМОВЫВОЗ',this)">Копировать промокод</button>
-          </div>
-        </div>
-      </div>
-
+      <!-- Карточки загружаются из БД через loadPromos() -->
     </div>
 
   </div>
@@ -5558,7 +5534,64 @@
   var MENU_CACHE_KEY = 'swl_menu_v2';
   var MENU_CACHE_TTL = 5 * 60 * 1000; // 5 минут
 
+  var DEMO_MENU_DATA = {ok:true,categories:[
+    {id:1,name:'Роллы',slug:'rolls',sort_order:1},
+    {id:2,name:'Запечённые',slug:'baked',sort_order:2},
+    {id:3,name:'Сеты',slug:'sets',sort_order:3},
+    {id:4,name:'Пицца',slug:'pizza',sort_order:4},
+    {id:5,name:'Дополнительно',slug:'extras',sort_order:5}
+  ],items:[
+    // Роллы
+    {id:1,category_id:1,name:'Филадельфия классическая',price:490,weight_grams:250,pieces_count:8,image_url:'photos/rolls/roll-filadelfiya.jpg',description:'Лосось, сливочный сыр Cream, огурец, нори, рис',is_stop:0,sort_order:1,group_key:null,variant_label:null},
+    {id:2,category_id:1,name:'Лайт Филадельфия',price:390,weight_grams:220,pieces_count:8,image_url:'photos/rolls/roll-layt-filadelfiya.jpg',description:'Слабосолёный лосось, сыр Cream, огурец, рис',is_stop:0,sort_order:2,group_key:null,variant_label:null},
+    {id:3,category_id:1,name:'Горячий с креветками',price:440,weight_grams:230,pieces_count:8,image_url:'photos/rolls/roll-gor-krevetki.jpg',description:'Тигровая креветка, сыр Cream, огурец, кунжут, соус спайси',is_stop:0,sort_order:3,group_key:null,variant_label:null},
+    {id:4,category_id:1,name:'Этна',price:420,weight_grams:240,pieces_count:8,image_url:'photos/rolls/roll-etna.jpg',description:'Угорь, авокадо, сыр Cream, огурец, острый соус',is_stop:0,sort_order:4,group_key:null,variant_label:null},
+    // Запечённые
+    {id:5,category_id:2,name:'Запечённый лосось',price:450,weight_grams:240,pieces_count:8,image_url:'photos/rolls/roll-zap-losos.jpg',description:'Лосось, сыр Cream, сыр чеддер, соус терияки, кунжут',is_stop:0,sort_order:1,group_key:null,variant_label:null},
+    {id:6,category_id:2,name:'Запечённый эби томаго',price:460,weight_grams:250,pieces_count:8,image_url:'photos/rolls/roll-ebi-tomago.jpg',description:'Креветка эби, тамаго, сыр Cream, соус спайси, кунжут',is_stop:0,sort_order:2,group_key:null,variant_label:null},
+    // Сеты
+    {id:10,category_id:3,name:'Сет ВОСТОРГ',price:1299,weight_grams:880,pieces_count:32,image_url:'photos/sets/set-vostorg.jpg',description:'Филадельфия классическая, Лайт Филадельфия, Этна, Горячий с креветками — по 8 шт',is_stop:0,sort_order:1,group_key:null,variant_label:null},
+    {id:11,category_id:3,name:'Сет ПОПУЛЯРНЫЙ',price:1299,weight_grams:900,pieces_count:32,image_url:'photos/sets/set-populyarnyy.jpg',description:'Топ-4 ролла по лучшей цене — по 8 роллов каждого вида',is_stop:0,sort_order:2,group_key:null,variant_label:null},
+    {id:12,category_id:3,name:'Сет ВЫГОДНЫЙ',price:1499,weight_grams:1100,pieces_count:40,image_url:'photos/sets/set-vygodnyy.jpg',description:'5 видов роллов — лучшее соотношение цены и объёма',is_stop:0,sort_order:3,group_key:null,variant_label:null},
+    {id:13,category_id:3,name:'Сет ПО КАЙФУ',price:1799,weight_grams:1200,pieces_count:48,image_url:'photos/sets/set-po-kayfu.jpg',description:'Большой набор для компании из 2–4 человек',is_stop:0,sort_order:4,group_key:null,variant_label:null},
+    {id:14,category_id:3,name:'Сет ДОБРО',price:1999,weight_grams:1400,pieces_count:56,image_url:'photos/sets/set-dobro.jpg',description:'Запечённые и классические роллы — идеально для большой компании',is_stop:0,sort_order:5,group_key:null,variant_label:null},
+    {id:15,category_id:3,name:'Сет КОМБО',price:1609,weight_grams:1100,pieces_count:40,image_url:'photos/sets/set-kombo.jpg',description:'Роллы + картофель фри + наггетсы — комбо на вечер',is_stop:0,sort_order:6,group_key:null,variant_label:null},
+    {id:16,category_id:3,name:'Сет БОЛЬШАЯ КОМПАНИЯ',price:2099,weight_grams:1600,pieces_count:64,image_url:'photos/sets/set-bolshaya-kompaniya.jpg',description:'8 видов роллов — накормит всю компанию',is_stop:0,sort_order:7,group_key:null,variant_label:null},
+    {id:17,category_id:3,name:'Сет АМУР',price:1499,weight_grams:980,pieces_count:32,image_url:'photos/sets/set-amur.jpg',description:'Романтичный набор для двоих с вином и свечами',is_stop:0,sort_order:8,group_key:null,variant_label:null},
+    {id:18,category_id:3,name:'Сет ТОПЧИК',price:1399,weight_grams:950,pieces_count:36,image_url:'photos/sets/set-topchik.jpg',description:'Хиты продаж в одном наборе',is_stop:0,sort_order:9,group_key:null,variant_label:null},
+    {id:19,category_id:3,name:'Сет КОРПОРАТИВНЫЙ',price:1999,weight_grams:1500,pieces_count:60,image_url:'photos/sets/set-korporativnyy.jpg',description:'Большой набор для корпоратива или офиса',is_stop:0,sort_order:10,group_key:null,variant_label:null},
+    {id:20,category_id:3,name:'Сет ПЛЯЖНЫЙ',price:1299,weight_grams:860,pieces_count:32,image_url:'photos/sets/set-plyazhnyy.jpg',description:'Лёгкие и освежающие роллы для летнего настроения',is_stop:0,sort_order:11,group_key:null,variant_label:null},
+    {id:21,category_id:3,name:'Сет ТЕМПУРНЫЙ',price:1699,weight_grams:1050,pieces_count:40,image_url:'photos/sets/set-tempurnyy.jpg',description:'Роллы в хрустящей темпурной панировке',is_stop:0,sort_order:12,group_key:null,variant_label:null},
+    {id:22,category_id:3,name:'Сет 2 ПО 1',price:899,weight_grams:500,pieces_count:16,image_url:'photos/sets/set-2po1.jpg',description:'Два ролла на выбор по цене одного — акция дня',is_stop:0,sort_order:13,group_key:null,variant_label:null},
+    {id:23,category_id:3,name:'Сет ЗАПЕЧЁННЫЙ',price:1599,weight_grams:1100,pieces_count:40,image_url:'photos/sets/set-zapechennyy.jpg',description:'Только запечённые роллы — горячий стол',is_stop:0,sort_order:14,group_key:null,variant_label:null},
+    // Пицца
+    {id:30,category_id:4,name:'Пепперони',price:599,weight_grams:500,pieces_count:8,image_url:'photos/pizza/pizza-pepperoni.jpg',description:'Томатный соус, моцарелла, пепперони, орегано',is_stop:0,sort_order:1,group_key:null,variant_label:null},
+    {id:31,category_id:4,name:'Маргарита',price:499,weight_grams:450,pieces_count:8,image_url:'photos/pizza/pizza-margarita.jpg',description:'Томатный соус, моцарелла, свежие томаты, базилик',is_stop:0,sort_order:2,group_key:null,variant_label:null},
+    {id:32,category_id:4,name:'Курочка',price:549,weight_grams:480,pieces_count:8,image_url:'photos/pizza/pizza-kurochka.jpg',description:'Сливочный соус, куриное филе, шампиньоны, болгарский перец, моцарелла',is_stop:0,sort_order:3,group_key:null,variant_label:null},
+    {id:33,category_id:4,name:'Грибная',price:529,weight_grams:470,pieces_count:8,image_url:'photos/pizza/pizza-gribnaya.jpg',description:'Сливочный соус, три вида грибов, лук, зелень, моцарелла',is_stop:0,sort_order:4,group_key:null,variant_label:null},
+    {id:34,category_id:4,name:'Морская',price:649,weight_grams:510,pieces_count:8,image_url:'photos/pizza/pizza-morskaya.jpg',description:'Соус Айоли, морепродукты, моцарелла, лимон',is_stop:0,sort_order:5,group_key:null,variant_label:null},
+    {id:35,category_id:4,name:'Мясная',price:629,weight_grams:520,pieces_count:8,image_url:'photos/pizza/pizza-myasnaya.jpg',description:'Томатный соус, ветчина, бекон, курица, говядина, моцарелла',is_stop:0,sort_order:6,group_key:null,variant_label:null},
+    {id:36,category_id:4,name:'Гавайская',price:549,weight_grams:470,pieces_count:8,image_url:'photos/pizza/pizza-gavayskaya.jpg',description:'Томатный соус, курица, ананас, болгарский перец, моцарелла',is_stop:0,sort_order:7,group_key:null,variant_label:null},
+    // Дополнительно
+    {id:40,category_id:5,name:'Картофель фри',price:149,weight_grams:200,pieces_count:null,image_url:'photos/extras/fri.jpg',description:'Хрустящий картофель с солью и специями',is_stop:0,sort_order:1,group_key:null,variant_label:null},
+    {id:41,category_id:5,name:'Комбо фри + наггетсы',price:249,weight_grams:350,pieces_count:null,image_url:'photos/extras/kombo-fri.jpg',description:'Картофель фри + куриные наггетсы (6 шт)',is_stop:0,sort_order:2,group_key:null,variant_label:null},
+    {id:42,category_id:5,name:'Тигровые креветки',price:349,weight_grams:180,pieces_count:6,image_url:'photos/extras/krevetki.jpg',description:'Тигровые креветки в хрустящей панировке с соусом',is_stop:0,sort_order:3,group_key:null,variant_label:null},
+    {id:43,category_id:5,name:'Моти',price:199,weight_grams:120,pieces_count:3,image_url:'photos/extras/moti.jpg',description:'Японский десерт: клубника, манго, шоколад',is_stop:0,sort_order:4,group_key:null,variant_label:null},
+    {id:44,category_id:5,name:'Кола 0.5л',price:99,weight_grams:500,pieces_count:null,image_url:'photos/extras/kola.jpg',description:'Coca-Cola 0.5 л',is_stop:0,sort_order:5,group_key:null,variant_label:null},
+    {id:45,category_id:5,name:'Лимонад',price:129,weight_grams:400,pieces_count:null,image_url:'photos/extras/lemonad.jpg',description:'Домашний лимонад: клубника, лимон или мята',is_stop:0,sort_order:6,group_key:null,variant_label:null},
+    {id:46,category_id:5,name:'Сок',price:89,weight_grams:200,pieces_count:null,image_url:'photos/extras/sok.jpg',description:'Сок в ассортименте: яблоко, апельсин, персик',is_stop:0,sort_order:7,group_key:null,variant_label:null},
+    {id:47,category_id:5,name:'Имбирь',price:49,weight_grams:50,pieces_count:null,image_url:'photos/extras/imbir.jpg',description:'Маринованный имбирь',is_stop:0,sort_order:8,group_key:null,variant_label:null},
+    {id:48,category_id:5,name:'Васаби',price:49,weight_grams:30,pieces_count:null,image_url:'photos/extras/vasabi.jpg',description:'Паста васаби',is_stop:0,sort_order:9,group_key:null,variant_label:null},
+    {id:49,category_id:5,name:'Соевый соус',price:49,weight_grams:50,pieces_count:null,image_url:'photos/extras/soevyy.jpg',description:'Соевый соус 50 мл',is_stop:0,sort_order:10,group_key:null,variant_label:null}
+  ]};
+
   function loadMenuFromDB() {
+    // Демо-режим: file:// или явный флаг в конфиге
+    if (location.protocol === 'file:' || (typeof CLIENT_CONFIG !== 'undefined' && CLIENT_CONFIG.demoMode)) {
+      renderDbMenu(DEMO_MENU_DATA);
+      return;
+    }
+
     // Мгновенно рендерим из кэша если он свежий
     try {
       var cached = JSON.parse(localStorage.getItem(MENU_CACHE_KEY) || 'null');
@@ -5575,7 +5608,7 @@
         try { localStorage.setItem(MENU_CACHE_KEY, JSON.stringify({ts: Date.now(), data: data})); } catch(e) {}
         renderDbMenu(data);
       })
-      .catch(function(e){ console.error('Menu load error', e); });
+      .catch(function(e){ renderDbMenu(DEMO_MENU_DATA); });
   }
 
   // CATEGORY NAV (переинициализируется после динамической загрузки меню)
@@ -6503,14 +6536,11 @@
   // DELIVERY ZONES DATA
   // ============================================================
   // ⚠️ SETUP: добавь зоны доставки своего города (полигоны Leaflet)
-  // Формат: { name: "Центр", desc: "доставка - 0 руб.
-мин.заказ - 600 руб.", coords: [[lat,lng],...] }
+  // Формат: { name: "Центр", desc: "доставка - 0 руб. мин.заказ - 600 руб.", coords: [[lat,lng],...] }
   // Координаты можно нарисовать на https://geojson.io/ и вставить сюда.
   var DELIVERY_ZONES;
   DELIVERY_ZONES = [
-    // Пример:
-    // {name:"Центр",desc:"доставка - 0 руб.
-мин.заказ - 600 руб.",coords:[[55.43,65.34],[55.45,65.34],[55.45,65.36],[55.43,65.36],[55.43,65.34]]}
+    // {name:"Центр",desc:"доставка - 0 руб. мин.заказ - 600 руб.",coords:[[55.43,65.34],[55.45,65.34],[55.45,65.36],[55.43,65.36],[55.43,65.34]]}
   ]
 
   function _zoneColor(desc) {
@@ -6897,39 +6927,90 @@
     });
   })();
 
-  // Promo cards tip — display:none/flex, JS-only управление
-  document.querySelectorAll('.promo-card').forEach(function(card) {
-    var tip = card.querySelector('.promo-tip');
-    var closeBtn = card.querySelector('.promo-tip-close');
-    var hintBtn = card.querySelector('.promo-hint-btn');
-    if (!tip) return;
+  // ── Загрузка акций из БД ──────────────────────────────────
+  function initPromoCardTips(container) {
+    (container || document).querySelectorAll('.promo-card').forEach(function(card) {
+      var tip = card.querySelector('.promo-tip');
+      var closeBtn = card.querySelector('.promo-tip-close');
+      var hintBtn = card.querySelector('.promo-hint-btn');
+      if (!tip || card._promoInited) return;
+      card._promoInited = true;
 
-    function openTip()  { tip.classList.add('open'); }
-    function closeTip() { tip.classList.remove('open'); }
+      function openTip()  { tip.classList.add('open'); }
+      function closeTip() { tip.classList.remove('open'); }
 
-    // Десктоп: hover мышью
-    var hoverDevice = window.matchMedia('(hover: hover) and (pointer: fine)');
-    if (hoverDevice.matches) {
-      card.addEventListener('mouseenter', openTip);
-      card.addEventListener('mouseleave', closeTip);
+      var hoverDevice = window.matchMedia('(hover: hover) and (pointer: fine)');
+      if (hoverDevice.matches) {
+        card.addEventListener('mouseenter', openTip);
+        card.addEventListener('mouseleave', closeTip);
+      }
+      if (hintBtn) {
+        hintBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          tip.classList.contains('open') ? closeTip() : openTip();
+        });
+      }
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          closeTip();
+        });
+      }
+    });
+  }
+
+  function renderPromoCards(promos) {
+    var grid = document.getElementById('promoGrid');
+    if (!grid) return;
+    if (!promos || !promos.length) { grid.innerHTML = ''; return; }
+    grid.innerHTML = promos.map(function(p) {
+      var imgSrc = p.image_url ? (p.image_url.indexOf('http') === 0 ? p.image_url : p.image_url) : null;
+      var imgHtml = imgSrc
+        ? '<img src="' + imgSrc + '" alt="' + (p.title||'') + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+          + '<div class="promo-img-placeholder ' + (p.bg_class||'p1') + '" style="display:none">' + (p.emoji||'🎁') + '</div>'
+        : '<div class="promo-img-placeholder ' + (p.bg_class||'p1') + '">' + (p.emoji||'🎁') + '</div>';
+      var code = (p.promo_code||'').toUpperCase();
+      var tipBtn = code
+        ? '<button class="btn btn-primary" style="width:100%;justify-content:center" onclick="copyPromoCode(\'' + code + '\',this)">Копировать промокод</button>'
+        : '';
+      return '<div class="promo-card reveal"' + (code ? ' data-promo="'+code+'"' : '') + '>'
+        + '<div class="promo-img">' + imgHtml + '</div>'
+        + '<div class="promo-body">'
+        + (p.tag ? '<div class="promo-tag">' + p.tag + '</div>' : '')
+        + '<div class="promo-title-row"><div class="promo-title">' + (p.title||'') + '</div>'
+        + (p.full_text ? '<button class="promo-hint-btn" aria-label="Условия акции">?</button>' : '')
+        + '</div>'
+        + (p.description ? '<div class="promo-desc">' + p.description + '</div>' : '')
+        + '<div class="promo-active-badge">✓ Промокод добавлен в корзину</div>'
+        + '</div>'
+        + '<div class="promo-tip">'
+        + '<button class="promo-tip-close">✕</button>'
+        + '<p>' + (p.full_text || p.description || '') + '</p>'
+        + (tipBtn ? '<div style="margin-top:auto">' + tipBtn + '</div>' : '')
+        + '</div>'
+        + '</div>';
+    }).join('');
+    initPromoCardTips(grid);
+  }
+
+  (function loadPromos() {
+    if (location.protocol === 'file:') {
+      // Демо без сервера — показываем заглушку
+      renderPromoCards([
+        {title:'САМОВЫВОЗ',tag:'САМОВЫВОЗ · ПРОМОКОД',description:'Скидка 10% при самовывозе',promo_code:'САМОВЫВОЗ',full_text:'Промокод САМОВЫВОЗ. Скидка 10% на весь заказ при выборе самовывоза.',image_url:'photos/promo/promo-sv10.png',emoji:'🚶',bg_class:'p3'},
+        {title:'ДЕНЬ РОЖДЕНИЯ',tag:'ДР · ПРОМОКОД',description:'Скидка 15% в день рождения',promo_code:'BDAY1',full_text:'Промокод BDAY1 — скидка 15% в день рождения. Действует 1 день.',image_url:'photos/promo/promo-bday.png',emoji:'🎂',bg_class:'p2'},
+        {title:'ВЛЮБЛЁННЫМ',tag:'14 ФЕВРАЛЯ · ПРОМОКОД',description:'Скидка 10% для пар',promo_code:'1LOVE',full_text:'Промокод 1LOVE — скидка 10% для влюблённых.',image_url:'photos/promo/promo-1love.png',emoji:'❤️',bg_class:'p1'}
+      ]);
+      return;
     }
+    fetch('api/promos/public.php')
+      .then(function(r){ return r.json(); })
+      .then(function(res){ if (res.ok && res.data && res.data.length) renderPromoCards(res.data); })
+      .catch(function(){});
+  })();
 
-    // «?» кнопка — работает везде
-    if (hintBtn) {
-      hintBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        tip.classList.contains('open') ? closeTip() : openTip();
-      });
-    }
-
-    // Крестик внутри tip
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        closeTip();
-      });
-    }
-  });
+  // Promo cards tip — инициализируется через initPromoCardTips() после динамической загрузки
+  initPromoCardTips();
 
   function applyPromoCode(code) {
     var c = (code || '').trim().toUpperCase();
